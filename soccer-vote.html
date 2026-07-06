@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Soccer Match Attendance Voting</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(180deg, #74ACDF 0%, #74ACDF 33%, #FFFFFF 33%, #FFFFFF 66%, #ED3237 66%, #ED3237 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+            padding: 40px;
+            max-width: 600px;
+            width: 100%;
+        }
+
+        h1 {
+            text-align: center;
+            color: #1a1a1a;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 40px;
+            font-size: 1.1em;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: bold;
+            color: #333;
+            font-size: 1.05em;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #74ACDF;
+        }
+
+        .vote-options {
+            display: flex;
+            gap: 15px;
+            margin-top: 10px;
+        }
+
+        .vote-btn {
+            flex: 1;
+            padding: 15px 20px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: white;
+        }
+
+        .vote-btn.present {
+            color: #27AE60;
+            border-color: #27AE60;
+        }
+
+        .vote-btn.present:hover {
+            background: #27AE60;
+            color: white;
+        }
+
+        .vote-btn.absent {
+            color: #E74C3C;
+            border-color: #E74C3C;
+        }
+
+        .vote-btn.absent:hover {
+            background: #E74C3C;
+            color: white;
+        }
+
+        .vote-btn.active.present {
+            background: #27AE60;
+            color: white;
+        }
+
+        .vote-btn.active.absent {
+            background: #E74C3C;
+            color: white;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #74ACDF, #ED3237);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-top: 20px;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .submit-btn:active {
+            transform: translateY(0);
+        }
+
+        .attendees-section {
+            margin-top: 50px;
+            padding-top: 30px;
+            border-top: 2px solid #ddd;
+        }
+
+        .attendees-title {
+            text-align: center;
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #1a1a1a;
+            margin-bottom: 25px;
+        }
+
+        .attendees-list {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .status-column {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .status-header {
+            text-align: center;
+            font-weight: bold;
+            padding: 10px;
+            border-radius: 8px;
+            color: white;
+            font-size: 1.1em;
+        }
+
+        .present-header {
+            background: #27AE60;
+        }
+
+        .absent-header {
+            background: #E74C3C;
+        }
+
+        .attendee-item {
+            background: #f9f9f9;
+            padding: 12px;
+            border-radius: 6px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.95em;
+        }
+
+        .attendee-name {
+            font-weight: 500;
+            color: #333;
+        }
+
+        .attendee-remove {
+            background: #E74C3C;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            padding: 5px 10px;
+            cursor: pointer;
+            font-size: 0.85em;
+            transition: background 0.2s;
+        }
+
+        .attendee-remove:hover {
+            background: #c0392b;
+        }
+
+        .empty-message {
+            text-align: center;
+            color: #999;
+            font-style: italic;
+            padding: 20px;
+        }
+
+        .success-message {
+            background: #27AE60;
+            color: white;
+            padding: 12px;
+            border-radius: 8px;
+            text-align: center;
+            margin-top: 10px;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>⚽ Soccer Match</h1>
+        <p class="subtitle">Will you be there?</p>
+
+        <div class="form-group">
+            <label for="playerName">Your Name</label>
+            <input type="text" id="playerName" placeholder="Enter your name">
+        </div>
+
+        <div class="form-group">
+            <label>Your Vote</label>
+            <div class="vote-options">
+                <button class="vote-btn present" data-vote="present">✓ Present</button>
+                <button class="vote-btn absent" data-vote="absent">✗ Absent</button>
+            </div>
+        </div>
+
+        <button class="submit-btn" onclick="submitVote()">Submit Vote</button>
+        <div class="success-message" id="successMessage">✓ Vote registered successfully!</div>
+
+        <div class="attendees-section">
+            <div class="attendees-title">Attendance List</div>
+            <div class="attendees-list">
+                <div>
+                    <div class="status-header present-header">👥 Going</div>
+                    <div class="status-column" id="presentList">
+                        <div class="empty-message">No one yet</div>
+                    </div>
+                </div>
+                <div>
+                    <div class="status-header absent-header">❌ Not Going</div>
+                    <div class="status-column" id="absentList">
+                        <div class="empty-message">No one yet</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let selectedVote = null;
+        let attendees = {
+            present: [],
+            absent: []
+        };
+
+        // Load attendees from localStorage
+        function loadAttendees() {
+            const saved = localStorage.getItem('soccerAttendees');
+            if (saved) {
+                attendees = JSON.parse(saved);
+                renderAttendeesList();
+            }
+        }
+
+        // Save attendees to localStorage
+        function saveAttendees() {
+            localStorage.setItem('soccerAttendees', JSON.stringify(attendees));
+        }
+
+        // Vote button selection
+        document.querySelectorAll('.vote-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.vote-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                selectedVote = this.dataset.vote;
+            });
+        });
+
+        // Submit vote
+        function submitVote() {
+            const playerName = document.getElementById('playerName').value.trim();
+
+            if (!playerName) {
+                alert('Please enter your name');
+                return;
+            }
+
+            if (!selectedVote) {
+                alert('Please select Present or Absent');
+                return;
+            }
+
+            // Remove player from both lists if already exists (for updates)
+            attendees.present = attendees.present.filter(p => p !== playerName);
+            attendees.absent = attendees.absent.filter(p => p !== playerName);
+
+            // Add to the selected list
+            if (selectedVote === 'present') {
+                attendees.present.push(playerName);
+                attendees.present.sort();
+            } else {
+                attendees.absent.push(playerName);
+                attendees.absent.sort();
+            }
+
+            saveAttendees();
+            renderAttendeesList();
+
+            // Show success message
+            const successMsg = document.getElementById('successMessage');
+            successMsg.style.display = 'block';
+            setTimeout(() => {
+                successMsg.style.display = 'none';
+            }, 2000);
+
+            // Reset form
+            document.getElementById('playerName').value = '';
+            selectedVote = null;
+            document.querySelectorAll('.vote-btn').forEach(b => b.classList.remove('active'));
+        }
+
+        // Render attendees list
+        function renderAttendeesList() {
+            const presentList = document.getElementById('presentList');
+            const absentList = document.getElementById('absentList');
+
+            // Render present
+            if (attendees.present.length === 0) {
+                presentList.innerHTML = '<div class="empty-message">No one yet</div>';
+            } else {
+                presentList.innerHTML = attendees.present.map(name => `
+                    <div class="attendee-item">
+                        <span class="attendee-name">${name}</span>
+                        <button class="attendee-remove" onclick="removeAttendee('present', '${name}')">Remove</button>
+                    </div>
+                `).join('');
+            }
+
+            // Render absent
+            if (attendees.absent.length === 0) {
+                absentList.innerHTML = '<div class="empty-message">No one yet</div>';
+            } else {
+                absentList.innerHTML = attendees.absent.map(name => `
+                    <div class="attendee-item">
+                        <span class="attendee-name">${name}</span>
+                        <button class="attendee-remove" onclick="removeAttendee('absent', '${name}')">Remove</button>
+                    </div>
+                `).join('');
+            }
+        }
+
+        // Remove attendee
+        function removeAttendee(status, name) {
+            if (status === 'present') {
+                attendees.present = attendees.present.filter(p => p !== name);
+            } else {
+                attendees.absent = attendees.absent.filter(p => p !== name);
+            }
+            saveAttendees();
+            renderAttendeesList();
+        }
+
+        // Allow Enter key to submit
+        document.getElementById('playerName').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                submitVote();
+            }
+        });
+
+        // Load attendees on page load
+        loadAttendees();
+    </script>
+</body>
+</html>
